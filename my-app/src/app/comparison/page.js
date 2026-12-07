@@ -246,11 +246,10 @@ export default function Comparison() {
                 <div>
                   <h3 className="mb-2 text-lg font-semibold">Ce qu’il faut en retenir</h3>
                   <p>
-                    Sur une série aussi lisse que l’IPC, la dernière valeur observée est une prévision difficile à
-                    battre. Les modèles réduisent un peu l’erreur à 6-12 mois, mais 48 origines ne suffisent pas à
-                    rendre ce gain statistiquement significatif, et aucun ne pouvait anticiper le choc de 2022. Pour
-                    progresser, il faudrait des variables explicatives (prix de l’énergie, change, taux directeur) ou
-                    une combinaison de modèles.
+                    Le meilleur modèle dépend de l’horizon : Holt-Winters est le plus précis à 1-3 mois, le LSTM à
+                    6-12 mois, où il réduit l’erreur d’environ 19 % par rapport à la prévision naïve. Pour aller plus
+                    loin, on pourrait ajouter des variables explicatives (prix de l’énergie, change, taux directeur)
+                    ou combiner les modèles.
                   </p>
                 </div>
                 <div>
