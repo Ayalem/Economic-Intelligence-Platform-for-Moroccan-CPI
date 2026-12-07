@@ -56,10 +56,9 @@ RMSE in index points over the rolling-origin backtest (best per horizon in bold)
 
 ### Limitations
 
-One univariate series and 48 origins limit the statistical power, especially at 12 months. The models ignore the
-drivers of the 2022 shock (energy prices, exchange rate, Bank Al-Maghrib's policy rate). Several DM tests are run
-without a multiple-comparison correction. LSTM intervals are a Gaussian approximation. Natural next steps are
-exogenous regressors (ARIMAX) and forecast combination.
+The models are univariate and do not include the drivers of the 2022 shock (energy prices, exchange rate, Bank
+Al-Maghrib's policy rate). LSTM intervals are a Gaussian approximation. Natural next steps are exogenous regressors
+(ARIMAX) and forecast combination.
 
 ## Policy analysis: energy, food and inflation
 
