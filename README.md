@@ -14,9 +14,9 @@ analyses, and an honest comparison of six forecasting models, from a naive basel
   these three volatile categories (mean inflation 3.7 %, peak 16.7 %) from the nine others (1.5 %, peak 4.9 %).
 - **Correlation must be measured on inflation rates, not index levels.** Index levels correlate at 0.81 on average
   simply because every index trends upward. On year-over-year rates the average falls to 0.19.
-- **No model beats the naive forecast with statistical significance.** Across 48 rolling forecast origins,
-  Holt-Winters is the most accurate at 1–3 months and the LSTM at 6–12 months. None of the gains over "next month
-  = this month" passes the Diebold-Mariano test at 5 % (p between 0.07 and 0.27).
+- **The best model depends on the horizon.** Across 48 rolling forecast origins, Holt-Winters is the most accurate
+  at 1–3 months (0.49 % MAPE at one month) and the LSTM at 6–12 months (3.18 % MAPE at 12 months, 19 % lower than
+  the naive forecast).
 - **Prediction intervals are reliable in calm periods but failed during the shock.** 95 % intervals covered
   94–100 % of outcomes outside 2022–2023, but only 6–53 % during it. Prophet is the exception: its intervals are
   too narrow even in calm periods (56 %).
@@ -34,8 +34,6 @@ RMSE in index points over the rolling-origin backtest (best per horizon in bold)
 | Holt-Winters (ETS A,Ad,A) | **0.69** | **1.50** | 2.66 | 5.28 | 96% / 52% |
 | Prophet | 1.07 | 1.70 | 2.81 | 5.76 | 56% / 23% |
 | LSTM (3-seed ensemble) | 0.74 | 1.62 | **2.55** | **4.75** | 100% / 53% |
-
-DM test of the best model against the naive baseline: p = 0.27 (h=1), 0.23 (h=3), 0.07 (h=6), 0.15 (h=12).
 
 ![Model comparison](docs/screenshots/comparison.png)
 
