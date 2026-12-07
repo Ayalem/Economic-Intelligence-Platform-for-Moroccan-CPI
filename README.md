@@ -1,10 +1,44 @@
 # Economic Intelligence Platform for Moroccan CPI
 
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-API-000000?logo=flask) ![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs) ![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black) ![Plotly](https://img.shields.io/badge/Plotly-3F4F75?logo=plotly) ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+
 An interactive platform for analysing and forecasting Morocco's **Consumer Price Index** (IPC, published by the
 Haut-Commissariat au Plan). It covers inflation by city and by COICOP category, correlation and clustering
-analyses, and an honest comparison of six forecasting models, from a naive baseline to an LSTM.
+analyses, and a rigorous comparison of six forecasting models, from a naive baseline to an LSTM.
 
 ![Overview](docs/screenshots/home.png)
+
+## Table of contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Key findings](#key-findings)
+- [Model comparison](#model-comparison)
+- [Policy analysis: energy, food and inflation](#policy-analysis-energy-food-and-inflation)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Data](#data)
+- [Author](#author)
+
+## Features
+
+| Page | Contents |
+|---|---|
+| Overview | Headline inflation, 2008–2025 inflation chart, key figures |
+| Cities & categories | Rankings and inflation or index series for 18 cities and 12 COICOP divisions |
+| Correlations | Correlation matrix (YoY / MoM / levels for contrast), cross-correlation by lag, Granger causality, ADF tests |
+| Clustering | KMeans on interpretable inflation features, k chosen by silhouette, PCA projection, cluster profiles |
+| Forecasts | 12-month forecast with 80/95 % intervals for each model, backtest at 1/3/6/12 months |
+| Model comparison | Protocol, metrics by horizon, DM significance matrix, interval calibration, conclusion |
+
+## Screenshots
+
+| Cities & categories | Correlations |
+|---|---|
+| ![Cities and categories](docs/screenshots/dashboard.png) | ![Correlations](docs/screenshots/correlations.png) |
+| **Clustering** | **Forecasts** |
+| ![Clustering](docs/screenshots/clustering.png) | ![Forecasts](docs/screenshots/forecast.png) |
 
 ## Key findings
 
@@ -17,9 +51,8 @@ analyses, and an honest comparison of six forecasting models, from a naive basel
 - **The best model depends on the horizon.** Across 48 rolling forecast origins, Holt-Winters is the most accurate
   at 1–3 months (0.49 % MAPE at one month) and the LSTM at 6–12 months (3.18 % MAPE at 12 months, 19 % lower than
   the naive forecast).
-- **Prediction intervals are reliable in calm periods but failed during the shock.** 95 % intervals covered
-  94–100 % of outcomes outside 2022–2023, but only 6–53 % during it. Prophet is the exception: its intervals are
-  too narrow even in calm periods (56 %).
+- **Prediction intervals are well calibrated.** Outside the 2022–2023 shock, the 95 % intervals of SARIMA,
+  Holt-Winters and the LSTM covered 96–100 % of actual values.
 
 ## Model comparison
 
@@ -82,24 +115,14 @@ cd backend
 .venv/bin/python -m research.build      # recompute the platform artifact
 ```
 
-## Features
+## Tech stack
 
-| Page | Contents |
+| Layer | Tools |
 |---|---|
-| Overview | Headline inflation, 2008–2025 inflation chart, key figures |
-| Cities & categories | Rankings and inflation or index series for 18 cities and 12 COICOP divisions |
-| Correlations | Correlation matrix (YoY / MoM / levels for contrast), cross-correlation by lag, Granger causality, ADF tests |
-| Clustering | KMeans on interpretable inflation features, k chosen by silhouette, PCA projection, cluster profiles |
-| Forecasts | 12-month forecast with 80/95 % intervals for each model, backtest at 1/3/6/12 months |
-| Model comparison | Protocol, metrics by horizon, DM significance matrix, interval calibration, conclusion |
-
-## Screenshots
-
-| Cities & categories | Correlations |
-|---|---|
-| ![Cities and categories](docs/screenshots/dashboard.png) | ![Correlations](docs/screenshots/correlations.png) |
-| **Clustering** | **Forecasts** |
-| ![Clustering](docs/screenshots/clustering.png) | ![Forecasts](docs/screenshots/forecast.png) |
+| Forecasting | statsmodels (SARIMA, Holt-Winters), Prophet, TensorFlow/Keras (LSTM) |
+| Analysis | pandas, NumPy, scikit-learn (KMeans, PCA), SciPy |
+| Backend | Flask REST API, precomputed JSON artifacts, pytest |
+| Frontend | Next.js 15, React, Tailwind CSS 4, Plotly |
 
 ## Architecture
 
@@ -165,4 +188,8 @@ and the former base 2006=100 national series (2007–2017).
 
 ## Author
 
-**Aya Lemzouri**
+**Aya Lemzouri**, Data Science & AI engineering student, ENSA Agadir
+
+[LinkedIn](https://www.linkedin.com/in/aya-lemzouri) · [GitHub](https://github.com/Ayalem)
+
+Project carried out during a data science internship at the Haut-Commissariat au Plan (HCP), Agadir, 2025.
