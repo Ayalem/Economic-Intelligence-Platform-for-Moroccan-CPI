@@ -1,106 +1,171 @@
+# Economic Intelligence Platform for Moroccan CPI
 
-#  Economic Intelligence Platform for Moroccan CPI**
+An interactive platform for analysing and forecasting Morocco's **Consumer Price Index** (IPC, published by the
+Haut-Commissariat au Plan). It covers inflation by city and by COICOP category, correlation and clustering
+analyses, and an honest comparison of six forecasting models, from a naive baseline to an LSTM.
 
-##  **Project Description**
+![Overview](docs/screenshots/home.png)
 
-*this project is  an interactive economic intelligence platform .
-It analyzes and forecasts the **Consumer Price Index (CPI)** in Morocco using statistical and deep learning models (ARIMA, Holt-Winters, Prophet, LSTM).
-The goal is to transform economic data into clear, actionable insights for **decision-making** and **inflation monitoring**.
-### Dashboard Preview
+## Key findings
 
-![Dashboard Preview](assests/forecast.png)  
+- **Inflation**: 0.4 % year-over-year in May 2025, down from a peak of **10.1 % in February 2023**. Prices have risen
+  19 % since 2017.
+- **The 2022–2023 surge was driven by food, transport and tobacco.** Clustering on inflation behaviour separates
+  these three volatile categories (mean inflation 3.7 %, peak 16.7 %) from the nine others (1.5 %, peak 4.9 %).
+- **Correlation must be measured on inflation rates, not index levels.** Index levels correlate at 0.81 on average
+  simply because every index trends upward. On year-over-year rates the average falls to 0.19.
+- **No model beats the naive forecast with statistical significance.** Across 48 rolling forecast origins,
+  Holt-Winters is the most accurate at 1–3 months and the LSTM at 6–12 months. None of the gains over "next month
+  = this month" passes the Diebold-Mariano test at 5 % (p between 0.07 and 0.27).
+- **Prediction intervals are reliable in calm periods but failed during the shock.** 95 % intervals covered
+  94–100 % of outcomes outside 2022–2023, but only 6–53 % during it. Prophet is the exception: its intervals are
+  too narrow even in calm periods (56 %).
 
----
+## Model comparison
 
-##  **Project Objectives**
+RMSE in index points over the rolling-origin backtest (best per horizon in bold), and the empirical coverage of the
+95 % prediction intervals:
 
-* Collect and structure CPI data according to **COICOP classification**.
-* Build a **short- and medium-term forecasting pipeline** using hybrid models.
-* Identify **similar consumption patterns** through clustering techniques.
-* Develop an **interactive web dashboard** to visualize trends, correlations, and predictions.
+| Model | h=1 | h=3 | h=6 | h=12 | 95% coverage (calm / shock) |
+|---|---|---|---|---|---|
+| Naive (baseline) | 0.74 | 1.68 | 2.90 | 5.63 | 100% / 36% |
+| Seasonal naive (baseline) | 5.19 | 5.29 | 5.46 | 5.63 | 94% / 6% |
+| SARIMA(2,1,2)(0,1,1)₁₂ | 0.75 | 1.66 | 2.58 | 4.77 | 96% / 38% |
+| Holt-Winters (ETS A,Ad,A) | **0.69** | **1.50** | 2.66 | 5.28 | 96% / 52% |
+| Prophet | 1.07 | 1.70 | 2.81 | 5.76 | 56% / 23% |
+| LSTM (3-seed ensemble) | 0.74 | 1.62 | **2.55** | **4.75** | 100% / 53% |
 
----
+DM test of the best model against the naive baseline: p = 0.27 (h=1), 0.23 (h=3), 0.07 (h=6), 0.15 (h=12).
 
-##  **Methodology**
+![Model comparison](docs/screenshots/comparison.png)
 
-1. **Data Collection & Preparation**
+### Evaluation protocol
 
-   * Cleaning, interpolation,chaining  and normalization.
-   * Mapping COICOP codes to labels.
-2. **Exploratory Data Analysis (EDA)**
+- **Series**: national general CPI, base 2017=100, monthly from January 2007 to May 2025 (221 months). Before 2017 the
+  series comes from the former base 2006 and is linked using the 2017 annual-average overlap.
+- **Rolling origin, expanding window**: 48 monthly origins (May 2021 to April 2025). At each origin every model is
+  **refit** on the data available at that date only, then forecasts 1–12 months ahead. All models are scored on the
+  same targets.
+- **Baselines**: naive (random walk) and seasonal naive. Without them, an error figure means little.
+- **Metrics**: MAE, RMSE, MAPE, MASE (scaled by in-sample seasonal-naive MAE), bias, and the coverage and width of
+  the 80 % and 95 % prediction intervals.
+- **Significance**: pairwise Diebold-Mariano tests with the Harvey-Leybourne-Newbold small-sample correction. The
+  long-run variance accounts for the overlap of h-step errors.
+- **Diagnostics**: Ljung-Box on 1-step errors. Results are split between calm periods and the 2022–2023 shock.
+- **No leakage**: the SARIMA order is chosen by AIC grid search on the data *before the first origin*. A test checks
+  that no model ever sees data after its origin.
+- **Future forecasts**: each model is refit on the full series to produce the next 12 months with intervals.
 
-   * Trend, seasonality, and category correlations.
-3. **Predictive Modeling**
+### Limitations
 
-   * Model comparison: ARIMA, Holt-Winters, Prophet, LSTM.
-4. **Clustering & Visualization**
+One univariate series and 48 origins limit the statistical power, especially at 12 months. The models ignore the
+drivers of the 2022 shock (energy prices, exchange rate, Bank Al-Maghrib's policy rate). Several DM tests are run
+without a multiple-comparison correction. LSTM intervals are a Gaussian approximation. Natural next steps are
+exogenous regressors (ARIMAX) and forecast combination.
 
-   * Applying KMeans
-   * Visualizing with heatmaps and correlation networks.
-5. **Deployment & Interface**
+## Policy analysis: energy, food and inflation
 
-   * Flask API exposing predictions.
-   * React dashboard for interactive visualization.
+A consultant-style study (in French) of what drove the 2022–2023 surge and what it means for policy, combining the
+HCP indices with world prices (IMF via FRED), exchange rates and Bank Al-Maghrib's policy rate.
 
----
+- **Notebook**: [`notebooks/analyse_energie_inflation.ipynb`](notebooks/analyse_energie_inflation.ipynb), executed, with
+  an executive summary, 8 findings, recommendations, early-warning indicators and limits.
+- **Platform page**: "Énergie et inflation" (`/analyses`).
+- **Code**: `backend/research/` (`analysis.py` holds the methods, `build.py` writes `artifacts/research.json`, and
+  `external.py` downloads the external data).
 
-##  **Main Features**
-
-*  CPI forecast (short-term).
-* Correlation analysis between COICOP categories.
-*  Clustering
-*  Interactive dashboards with dynamic visualizations.
-
----
-
-##  **Technologies Used**
-
-| Domain           | Technologies                                   |
-| ---------------- | ---------------------------------------------- |
-| Languages        | Python, JavaScript                             |
-| Backend          | Flask                                          |
-| Frontend         | React, TailwindCSS, Plotly.js                  |
-| Machine Learning | Scikit-learn, TensorFlow, Prophet, Statsmodels |                               |
-| Visualization    | Plotly, Seaborn, Matplotlib                    |
-
----
-
-##  **Installation and Running**
-
-### 1️ Clone the repository
-
-```bash
-git clone https://github.com/aya-lemzouri/Economic-Intelligence-Platform-for-Moroccan-CPI.git
-cd Dashboard
-```
-
-### 2️ Run the backend
+Main findings: food accounted for 78 % of the February 2023 peak. Administered electricity and butane prices kept
+inflation 2.8 points lower on average in 2022. Fuel passes through to pump prices within a quarter, but its link to
+food prices is fragile outside 2022. Core inflation stayed near 3 %. Cities where food weighs more in the basket
+suffered markedly higher inflation (Spearman ρ = 0.83).
 
 ```bash
 cd backend
-python app.py
+.venv/bin/python -m research.external   # refresh external data (optional, files are committed)
+.venv/bin/python -m research.build      # recompute the platform artifact
 ```
 
-### 3️ Run the frontend
+## Features
+
+| Page | Contents |
+|---|---|
+| Overview | Headline inflation, 2008–2025 inflation chart, key figures |
+| Cities & categories | Rankings and inflation or index series for 18 cities and 12 COICOP divisions |
+| Correlations | Correlation matrix (YoY / MoM / levels for contrast), cross-correlation by lag, Granger causality, ADF tests |
+| Clustering | KMeans on interpretable inflation features, k chosen by silhouette, PCA projection, cluster profiles |
+| Forecasts | 12-month forecast with 80/95 % intervals for each model, backtest at 1/3/6/12 months |
+| Model comparison | Protocol, metrics by horizon, DM significance matrix, interval calibration, conclusion |
+
+## Screenshots
+
+| Cities & categories | Correlations |
+|---|---|
+| ![Cities and categories](docs/screenshots/dashboard.png) | ![Correlations](docs/screenshots/correlations.png) |
+| **Clustering** | **Forecasts** |
+| ![Clustering](docs/screenshots/clustering.png) | ![Forecasts](docs/screenshots/forecast.png) |
+
+## Architecture
+
+```
+backend/                     Flask API + evaluation pipeline (Python)
+├── app.py                   app factory, run with `python backend/app.py`
+├── config.py                paths and evaluation settings
+├── api/                     blueprints: eda, analysis (correlation, clustering), forecast
+├── core/                    cached data loading, chaining, KPIs, correlation, clustering
+├── forecasting/models.py    Naive, SeasonalNaive, SARIMA, HoltWinters, Prophet, LSTM, one shared fit/predict interface
+├── evaluation/              metrics, DM and Ljung-Box tests, rolling backtest, report generation
+├── artifacts/               precomputed backtest results and forecasts (served by the API)
+├── data/                    HCP CPI files (base 2017 and base 2006)
+└── tests/                   pytest: data integrity, no-leakage, metrics, API
+my-app/                      Next.js 15 + Tailwind CSS 4 + Plotly (cartesian bundle)
+notebooks/                   original exploratory notebooks
+```
+
+Forecasts are **precomputed**: the API serves `artifacts/*.json` instead of refitting models on every request.
+
+## Getting started
+
+Requirements: Python 3.12, Node 20+.
 
 ```bash
-cd ../frontend
+git clone https://github.com/Ayalem/Economic-Intelligence-Platform-for-Moroccan-CPI.git
+cd Economic-Intelligence-Platform-for-Moroccan-CPI
+
+# Backend
+python3 -m venv backend/.venv
+backend/.venv/bin/pip install -r backend/requirements.txt
+backend/.venv/bin/python backend/app.py            # http://127.0.0.1:8000
+
+# Frontend (second terminal)
+cd my-app
+cp .env.example .env.local
 npm install
-npm start
+npm run dev                                        # http://localhost:3000
 ```
 
-### 4️ Access the platform
+The evaluation results are committed. To recompute them (about 10 minutes, mostly the LSTM):
 
-👉 [http://localhost:3000](http://localhost:3000)
+```bash
+cd backend
+.venv/bin/python -m evaluation.run_backtest                 # all models + report
+.venv/bin/python -m evaluation.run_backtest --models sarima  # one model, then rebuild the report
+.venv/bin/python -m evaluation.run_backtest --report-only    # rebuild the report from saved runs
+```
 
+Tests:
 
+```bash
+cd backend && .venv/bin/python -m pytest tests
+```
 
----
+Configuration: `backend/.env` (`API_PORT`, `CORS_ORIGINS`, see `.env.example`) and `my-app/.env.local`
+(`NEXT_PUBLIC_API_URL`).
 
-##  **Author**
+## Data
+
+Consumer price index, Haut-Commissariat au Plan (HCP), Morocco: base 2017=100 by city and COICOP level (2017–2025),
+and the former base 2006=100 national series (2007–2017).
+
+## Author
 
 **Aya Lemzouri**
-
-
----
-

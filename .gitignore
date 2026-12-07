@@ -1,0 +1,16 @@
+# OS / editors
+.DS_Store
+.idea/
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/.env
+
+# Node
+node_modules/
+my-app/.next/
+my-app/.env*
+!my-app/.env.example
